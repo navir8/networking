@@ -83,3 +83,4 @@ details{background:var(--card);border-radius:14px;padding:.7rem 1rem}details[ope
 .ideas{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.5rem}.ideas button{min-height:42px;padding:.3rem .8rem;border-radius:21px;border:1.5px dashed var(--edge);background:var(--card)}fieldset>.fine{margin-top:.4rem}
 /* w formularzach przełącznik języka jest u góry strony, żeby nie zasłaniał pól i przycisków */
 body:has(.hero+main .form,.setup) .lang{position:absolute;top:max(.5rem,env(safe-area-inset-top));bottom:auto}
+.hero:has(+main .form),.setup{padding-top:calc(3.6rem + env(safe-area-inset-top))}
