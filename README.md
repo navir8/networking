@@ -1,91 +1,59 @@
-# Networking z NAvirem
+# Networking z NAvirem 2.0
 
-Networking z NAvirem to aplikacja internetowa, która umożliwia uczestnikom poznawanie się poprzez rozmowy w małych grupach. Aplikacja została zaprojektowana z myślą o wydarzeniach, takich jak spotkania networkingowe, warsztaty czy konferencje, gdzie celem jest integracja i wymiana doświadczeń uczestników.
+Aplikacja do miksowania ludzi na wydarzeniach. Uczestnicy dołączają telefonem przez kod QR, dostają planszę ze zwierzęciem swojej grupy, odnajdują się na sali i rozmawiają na wspólny zegar. Potem następuje kolejny miks, z innymi osobami.
 
-<img src="/image.png" alt="Ikonka aplikacji" className="w-24 h-24 mb-4" />
+Adres aplikacji po włączeniu GitHub Pages: https://navir8.github.io/networking/ (demo: https://navir8.github.io/networking/#/demo)
 
-## Funkcjonalności
+- **Wdrożenie krok po kroku:** [docs/WDROZENIE.md](docs/WDROZENIE.md)
+- **Instrukcja dla organizatora:** [docs/ORGANIZATOR.md](docs/ORGANIZATOR.md)
+- **Architektura i decyzje, w tym analiza wersji 1:** [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md)
 
-- **Rejestracja uczestników**:
-  - Uczestnicy podają swoje imię i zainteresowania.
-- **Tworzenie grup**:
-  - Algorytm grupowania unika powtórzeń interakcji między uczestnikami.
-  - Grupy są oznaczone kolorami i ikonami.
-- **Zarządzanie sesją**:
-  - Timer rundy (domyślnie 10 minut).
-  - Możliwość remiksowania grup przez administratora.
-- **Panel administratora**:
-  - Monitorowanie uczestników i grup.
-  - Historia rund.
-  - Resetowanie sesji.
+Interfejs jest po polsku i angielsku, jasny lub ciemny zależnie od ustawień systemu. Plansze grup i ekran na salę wyglądają tak samo w obu motywach.
 
-## Widoki aplikacji
+## Adresy
 
-1. **Widok powitalny**:
-   - Wybór roli uczestnika lub administratora.
-2. **Formularz rejestracji**:
-   - Uczestnicy wprowadzają swoje dane i zainteresowania.
-3. **Widok oczekiwania**:
-   - Ekran oczekiwania na rozpoczęcie sesji.
-4. **Widok grupy**:
-   - Informacje o grupach i timer rundy.
-5. **Panel administratora**:
-   - Zarządzanie uczestnikami, grupami i sesją.
+| Adres | Dla kogo |
+|---|---|
+| `#/` | wpisanie kodu sesji |
+| `#/j/KOD` | dołączenie z linku lub QR |
+| `#/admin` | panel organizatora |
+| `#/screen/KOD` | ekran na salę, bez danych osobowych (podwójne kliknięcie: pełny ekran) |
+| `#/demo` | demo z 40 fikcyjnymi osobami, działa bez Supabase |
 
-## Instalacja
+## Praca nad kodem
 
-1. Sklonuj repozytorium:
-   ```bash
-   git clone https://github.com/navir8/networking-app.git
-   cd networking-app
-   ```
+```bash
+npm install
+npm run dev      # http://localhost:5173, demo pod /#/demo
+npm test         # algorytm, baza i uprawnienia
+npm run build
+```
 
-2. Zainstaluj zależności:
-   ```bash
-   npm install
-   ```
+Test na wielu przeglądarkach (potrzebny lokalny Postgres 15+):
 
-3. Uruchom aplikację lokalnie:
-   ```bash
-   npm start
-   ```
+```bash
+createdb nn && psql nn -f supabase/shim.sql -f supabase/schema.sql
+npm run build && npm install --no-save playwright && npx playwright install chromium
+PGURL=postgres://localhost/nn node tests/e2e/server.mjs &
+node tests/e2e/run.mjs
+```
 
-4. Otwórz aplikację w przeglądarce pod adresem:
-   ```
-   http://localhost:3000
-   ```
+`supabase/shim.sql` to atrapa do testów. W Supabase uruchamiasz tylko `supabase/schema.sql`.
 
-## Struktura projektu
+## Struktura
 
-- **`src/`**: Główne źródła aplikacji.
-  - **`components/`**: Komponenty React.
-  - **`assets/`**: Obrazy i ikony.
-- **`public/`**: Zasoby publiczne, m.in. ikona aplikacji.
-
-## Jak używać
-
-1. Otwórz aplikację i wybierz swoją rolę:
-   - Uczestnik: Podaj imię i zainteresowania, a następnie dołącz do sesji.
-   - Administrator: Wprowadź kod administratora, aby zarządzać sesją.
-2. Rozpocznij sesję jako administrator.
-3. Utwórz grupy i rozpocznij networking!
-
-## Technologie
-
-- **React** - Biblioteka do budowania interfejsów użytkownika.
-- **JavaScript** - Język programowania.
-- **CSS** - Stylowanie interfejsu.
-
-## Dalszy rozwój
-
-- **Możliwość czatu w grupach**.
-- **Integracja z kalendarzem wydarzeń**.
-- **Analityka interakcji uczestników**.
-
-## Wkład w projekt
-
-Zapraszamy do zgłaszania problemów i propozycji zmian poprzez zakładkę [Issues](https://github.com/navir8/networking-app/issues).
+```
+public/config.json      adres Supabase i klucz publiczny
+supabase/schema.sql     tabele, funkcje, uprawnienia
+src/lib/grouping.ts     algorytm podziału
+src/lib/animals.ts      40 oznaczeń grup
+src/lib/live.ts         synchronizacja, zegar, blokada wygaszania
+src/Participant.tsx     telefon uczestnika
+src/Event.tsx, Board    panel prowadzącego i tablica grup
+src/Screen.tsx          ekran na salę
+tests/                  testy
+```
 
 ## Licencja
 
-Projekt jest dostępny na licencji MIT. Szczegóły znajdziesz w pliku [LICENSE](./LICENSE).
+MIT, szczegóły w pliku [LICENSE](LICENSE).
