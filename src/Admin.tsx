@@ -41,7 +41,7 @@ function Login({ be, done }: { be: Backend; done: () => void }) {
 }
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-export const newConfig = (): Config => ({ name: '', date: today(), description: '', planned_rounds: 4, round_minutes: 10, group_pref: 4, group_min: 4, group_max: 5, mode: 'mixed', max_participants: 40, primary: '#6a35e0', accent: '#ff4f9a', controller: '', consent: defaultConsent(), policy_url: '' });
+export const newConfig = (): Config => ({ name: '', date: today(), description: '', planned_rounds: 4, round_minutes: 10, group_pref: 4, group_min: 4, group_max: 5, mode: 'mixed', max_participants: 40, primary: '#af1d05', accent: '#211c1b', controller: '', consent: defaultConsent(), policy_url: '' });
 
 function Sessions({ be, out }: { be: Backend; out: () => void }) {
   const [rows, setRows] = useState<SessionRow[] | null>(null), [form, setForm] = useState<{ config: Config; logo: string | null } | null>(null), a = useAction();

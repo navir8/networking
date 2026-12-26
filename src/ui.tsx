@@ -11,27 +11,25 @@ export function Emblem({ spin = false, className = '' }: { spin?: boolean; class
   const id = useId().replace(/:/g, '');
   return (
     <svg className={`emblem ${spin ? 'spin' : ''} ${className}`} viewBox="0 0 160 190" aria-hidden="true">
-      <defs>
-        <linearGradient id={id + 'a'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#2f7bff" /><stop offset="1" stopColor="#17c3b2" /></linearGradient>
-        <clipPath id={id + 'c'}><path d="M37 62h80l-9 72a8 8 0 0 1-8 7H54a8 8 0 0 1-8-7z" /></clipPath>
-      </defs>
-      <g className="b1"><path d="M22 8h42a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H46L34 54V44H22a10 10 0 0 1-10-10V18A10 10 0 0 1 22 8z" fill="#ff4f9a" /><path d="M26 21h34M26 31h22" stroke="#fff" strokeWidth="5" strokeLinecap="round" /></g>
-      <g className="b2"><path d="M96 16h38a9 9 0 0 1 9 9v13a9 9 0 0 1-9 9h-10l-10 9v-9H96a9 9 0 0 1-9-9V25a9 9 0 0 1 9-9z" fill="#ff8a3d" /><g fill="#fff"><circle cx="103" cy="31.500" r="3.500" /><circle cx="115" cy="31.500" r="3.500" /><circle cx="127" cy="31.500" r="3.500" /></g></g>
-      <path d="M114 76h14a11 11 0 0 1 11 11v20a11 11 0 0 1-11 11h-18" fill="none" stroke="#2f7bff" strokeWidth="9" />
-      <path d="M37 62h80l-9 72a8 8 0 0 1-8 7H54a8 8 0 0 1-8-7z" fill={`url(#${id}a)`} />
+      <defs><clipPath id={id + 'c'}><path d="M37 62h80l-9 72a8 8 0 0 1-8 7H54a8 8 0 0 1-8-7z" /></clipPath></defs>
+      {/* białe obrysy: emblemat jest czytelny na bieli, czerwieni i graficie */}
+      <g className="b1"><path d="M22 8h42a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H46L34 54V44H22a10 10 0 0 1-10-10V18A10 10 0 0 1 22 8z" fill="#af1d05" stroke="#fff" strokeWidth="3" /><path d="M26 21h34M26 31h22" stroke="#fff" strokeWidth="5" strokeLinecap="round" /></g>
+      <g className="b2"><path d="M96 16h38a9 9 0 0 1 9 9v13a9 9 0 0 1-9 9h-10l-10 9v-9H96a9 9 0 0 1-9-9V25a9 9 0 0 1 9-9z" fill="#211c1b" stroke="#fff" strokeWidth="3" /><g fill="#fff"><circle cx="103" cy="31.500" r="3.500" /><circle cx="115" cy="31.500" r="3.500" /><circle cx="127" cy="31.500" r="3.500" /></g></g>
+      <path d="M114 76h14a11 11 0 0 1 11 11v20a11 11 0 0 1-11 11h-18" fill="none" stroke="#fff" strokeWidth="13" /><path d="M114 76h14a11 11 0 0 1 11 11v20a11 11 0 0 1-11 11h-18" fill="none" stroke="#211c1b" strokeWidth="8" />
+      <path d="M37 62h80l-9 72a8 8 0 0 1-8 7H54a8 8 0 0 1-8-7z" fill="#e6dfdc" stroke="#fff" strokeWidth="3" />
       <g clipPath={`url(#${id}c)`}><g className="mix">
-        <g fill="#fff"><circle cx="59" cy="93" r="10" /><path d="M41 130c0-14 8-22 18-22s18 8 18 22v14H41z" /></g>
-        <g fill="#141b4d"><circle cx="96" cy="93" r="10" /><path d="M78 130c0-14 8-22 18-22s18 8 18 22v14H78z" /></g>
-        <g fill="#6a35e0"><circle cx="77.500" cy="104" r="11" /><path d="M57 146c0-16 9-26 20.500-26S98 130 98 146z" /></g>
+        <g fill="#8b7f7b"><circle cx="59" cy="93" r="10" /><path d="M41 130c0-14 8-22 18-22s18 8 18 22v14H41z" /></g>
+        <g fill="#211c1b"><circle cx="96" cy="93" r="10" /><path d="M78 130c0-14 8-22 18-22s18 8 18 22v14H78z" /></g>
+        <g fill="#af1d05" stroke="#e6dfdc" strokeWidth="2.500"><path d="M57 146c0-16 9-26 20.500-26S98 130 98 146z" /><circle cx="77.500" cy="106" r="11" /></g>
       </g></g>
-      <rect x="31" y="56" width="92" height="11" rx="5.500" fill="#3b46a8" stroke="#fff" strokeOpacity=".25" />
-      <path d="M47 145h60l9 30a7 7 0 0 1-7 9H45a7 7 0 0 1-7-9z" fill="#3b46a8" stroke="#fff" strokeOpacity=".25" /><circle cx="77" cy="165" r="8" fill="#17c3b2" />
+      <rect x="31" y="56" width="92" height="11" rx="5.500" fill="#211c1b" stroke="#fff" strokeWidth="2.500" />
+      <path d="M47 145h60l9 30a7 7 0 0 1-7 9H45a7 7 0 0 1-7-9z" fill="#211c1b" stroke="#fff" strokeWidth="3" /><circle cx="77" cy="165" r="8" fill="#af1d05" stroke="#fff" strokeWidth="2" />
     </svg>);
 }
 
 export function QR({ text, className = '' }: { text: string; className?: string }) {
   const [svg, set] = useState('');
-  useEffect(() => { void QRCode.toString(text, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#141b4d', light: '#ffffff' } }).then(set); }, [text]);
+  useEffect(() => { void QRCode.toString(text, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#211c1b', light: '#ffffff' } }).then(set); }, [text]);
   return <div className={'qr ' + className} role="img" aria-label={L('Kod QR do dołączenia', 'QR code to join')} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 export const appUrl = (hash: string) => location.href.split('#')[0] + '#/' + hash;

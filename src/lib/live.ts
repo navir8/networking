@@ -79,9 +79,9 @@ export function useWakeLock(on: boolean) {
 }
 export const buzz = (p: number[]) => { try { navigator.vibrate?.(p); } catch { /* iPhone nie wspiera wibracji w przeglądarce */ } };
 
-/** Biel albo granat, zależnie od tego, co czytelniejsze na danym kolorze. */
+/** Biel albo grafit, zależnie od tego, co czytelniejsze na danym kolorze. */
 export function inkOn(hex: string) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 3.6 ? '#ffffff' : '#141b4d';
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 3.6 ? '#ffffff' : '#211c1b';
 }
 export const themeVars = (s: { primary: string; accent: string }) => ({ '--primary': s.primary, '--on-primary': inkOn(s.primary), '--accent': s.accent, '--on-accent': inkOn(s.accent) }) as React.CSSProperties;

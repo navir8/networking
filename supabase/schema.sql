@@ -185,8 +185,8 @@ begin
     'group_pref', pref, 'group_min', gmin, 'group_max', gmax,
     'mode', case when c->>'mode' in ('thematic','random','complementary','mixed') then c->>'mode' else 'mixed' end,
     'max_participants', greatest(2, least(150, coalesce((c->>'max_participants')::int, 40))),
-    'primary', case when c->>'primary' ~* '^#[0-9a-f]{6}$' then c->>'primary' else '#6a35e0' end,
-    'accent', case when c->>'accent' ~* '^#[0-9a-f]{6}$' then c->>'accent' else '#ff4f9a' end,
+    'primary', case when c->>'primary' ~* '^#[0-9a-f]{6}$' then c->>'primary' else '#af1d05' end,
+    'accent', case when c->>'accent' ~* '^#[0-9a-f]{6}$' then c->>'accent' else '#211c1b' end,
     'controller', left(btrim(coalesce(c->>'controller', '')), 300),
     'consent', left(btrim(coalesce(c->>'consent', '')), 600),
     'policy_url', left(url, 300));
