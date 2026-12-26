@@ -1,5 +1,5 @@
 import type { DraftGroup, Mode, Person, Round } from './types.ts';
-import { complements, same, shared, wantsMatch } from './interests.ts';
+import { complements, equal, shared, wantsMatch } from './interests.ts';
 import { ANIMALS, MAX_GROUPS } from './animals.ts';
 
 export type Meetings = Map<string, number>;
@@ -47,7 +47,7 @@ export function pairCost(a: Person, b: Person, mode: Mode, met: number): number 
   const s = shared(a.interests, b.interests).length;
   const c = Math.min(3, complements(a.interests, b.interests));
   const w = (wantsMatch(a.wants, b.interests) ? 1 : 0) + (wantsMatch(b.wants, a.interests) ? 1 : 0);
-  const firm = a.company && b.company && same(a.company, b.company) ? 1 : 0;
+  const firm = a.company && b.company && equal(a.company, b.company) ? 1 : 0;
   const base = {
     thematic: -4 * s + firm,
     random: 2 * s + 5 * firm,

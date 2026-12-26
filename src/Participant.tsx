@@ -13,6 +13,7 @@ const tokenKey = (code: string) => 'nn:t:' + code;
 export function JoinPage({ be, code }: { be: Backend; code: string }) {
   const [token, setToken] = useState(() => store.get(tokenKey(code)));
   const [info, setInfo] = useState<SessionInfo | null>(null), [err, setErr] = useState<unknown>(null), [removed, setRemoved] = useState(false);
+  const used = useUsed(be, code);
   const load = useCallback(() => { setErr(null); be.rpc<SessionInfo>('nn_info', { p_code: code }).then(setInfo, setErr); }, [be, code]);
   useEffect(() => { if (!token) load(); }, [token, load]);
   const gone = useCallback(() => { store.del(tokenKey(code)); setToken(null); setRemoved(true); }, [code]);
@@ -26,15 +27,21 @@ export function JoinPage({ be, code }: { be: Backend; code: string }) {
       <main className="narrow">
         {removed && <p className="note">{L('Ten telefon nie jest już przypisany do uczestnika. Możesz dołączyć ponownie.', 'This phone is no longer linked to a participant. You can join again.')}</p>}
         {closed ? <><Err>{errorText({ code: closed })}</Err><button className="btn ghost" onClick={load}>{L('Sprawdź ponownie', 'Check again')}</button></> :
-          <ProfileForm initial={emptyProfile} submit={L('Dołączam', 'Join')} onSubmit={async p => {
+          <ProfileForm used={used} initial={emptyProfile} submit={L('Dołączam', 'Join')} onSubmit={async p => {
             const pend = 'nn:p:' + code, t = store.get(pend) ?? newToken(); store.set(pend, t);
             await be.rpc('nn_join', { p_code: code, p_token: t, p_profile: p });
             store.set(tokenKey(code), t); store.del(pend); setToken(t);
           }}>
-            <p className="fine">{L('Twoje dane zobaczą organizator i osoby z Twoich grup.', 'The organiser and people in your groups will see these details.')}{info.controller && ' ' + L('Administrator danych: ', 'Data controller: ') + info.controller + '.'} {info.policy_url && <a href={info.policy_url} target="_blank" rel="noreferrer">{L('Polityka prywatności', 'Privacy policy')}</a>}</p>
+            <p className="fine">{L('Twoje dane zobaczą organizator i osoby z Twoich grup.', 'The organiser and people in your groups will see these details.')} {L('Własne zainteresowania podpowiadamy też innym, bez Twojego imienia.', 'Interests you type in are also suggested to others, without your name.')}{info.controller && ' ' + L('Administrator danych: ', 'Data controller: ') + info.controller + '.'} {info.policy_url && <a href={info.policy_url} target="_blank" rel="noreferrer">{L('Polityka prywatności', 'Privacy policy')}</a>}</p>
           </ProfileForm>}
       </main>
     </div>);
+}
+/** Własne wpisy innych uczestników (bez nazwisk), żeby dwie osoby nie wpisały tego samego na dwa sposoby. */
+function useUsed(be: Backend, code?: string) {
+  const [used, set] = useState<string[]>([]);
+  useEffect(() => { if (code) be.rpc<string[]>('nn_topics', { p_code: code }).then(set, () => {}); }, [be, code]);
+  return used;
 }
 export const Loading = () => <main className="narrow center"><Emblem spin className="mid" /><p>{L('Łączę…', 'Connecting…')}</p></main>;
 
@@ -43,7 +50,7 @@ export function Participant({ be, token, onGone }: { be: Backend; token: string;
   const left = useCountdown(s?.session, offset, refresh);
   const gid = s?.group?.id ?? null, status = s?.session.status;
   const [mixing, setMixing] = useState(false), [poster, setPoster] = useState(false), [edit, setEdit] = useState(false), [leave, setLeave] = useState(false);
-  const a = useAction();
+  const a = useAction(), used = useUsed(be, edit ? s?.session.code : undefined);
   const act = (name: string, args: object) => a.run(async () => { await be.rpc(name, { p_token: token, ...args }); await refresh(); });
   useWakeLock(status !== 'ended' && s?.me.state === 'active');
   useEffect(() => { if ((error as { code?: string })?.code === 'NO_PARTICIPANT') onGone(); }, [error, onGone]);
@@ -107,7 +114,7 @@ export function Participant({ be, token, onGone }: { be: Backend; token: string;
       <section className="mecard"><h2>{me.first_name} {me.last_name}</h2>{me.company && <p>{me.company}</p>}<Chips items={me.interests} />{me.wants && <p className="wants">{L('Chcę poznać: ', 'I want to meet: ')}{me.wants}</p>}
         <div className="row mid">{canEdit && <button className="btn ghost" onClick={() => setEdit(true)}>{L('Edytuj', 'Edit')}</button>}<button className="btn ghost" disabled={a.busy} onClick={() => act('nn_set_state', { p_state: 'break' })}>{L('Robię przerwę', 'Take a break')}</button><button className="link" onClick={() => setLeave(true)}>{L('Wychodzę', 'Leave')}</button></div></section>
       <Err>{a.err}</Err></div>
-      {edit && <Dialog title={L('Twój profil', 'Your profile')} onClose={() => setEdit(false)}><ProfileForm initial={me} submit={L('Zapisz', 'Save')} onSubmit={async p => { await be.rpc('nn_update_profile', { p_token: token, p_profile: p }); await refresh(); setEdit(false); }} /></Dialog>}
+      {edit && <Dialog title={L('Twój profil', 'Your profile')} onClose={() => setEdit(false)}><ProfileForm used={used} initial={me} submit={L('Zapisz', 'Save')} onSubmit={async p => { await be.rpc('nn_update_profile', { p_token: token, p_profile: p }); await refresh(); setEdit(false); }} /></Dialog>}
       {leave && <Confirm title={L('Wychodzisz?', 'Leaving?')} text={L('Nie przydzielimy Cię do kolejnych grup. Jeśli zmienisz zdanie, wrócisz jednym przyciskiem.', 'You won’t be placed in more groups. If you change your mind, one tap brings you back.')} yes={L('Wychodzę', 'Leave')} onYes={() => void act('nn_set_state', { p_state: 'left' })} onClose={() => setLeave(false)} />}
     </div>);
 }

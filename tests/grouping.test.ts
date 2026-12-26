@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { check, fillGroups, groupCount, sizePlan, makeGroups, meetings, pairKey } from '../src/lib/grouping.ts';
 import { ANIMALS } from '../src/lib/animals.ts';
 import { demoPeople } from '../src/lib/demo.ts';
-import { canonical, shared, wantsMatch } from '../src/lib/interests.ts';
+import { canonical, complements, same, shared, wantsMatch } from '../src/lib/interests.ts';
 import type { DraftGroup, Mode, Person, Round } from '../src/lib/types.ts';
 
 const crowd = (n: number): Person[] => demoPeople(n).map((p, i) => ({ ...p, id: `p${String(i).padStart(3, '0')}` }));
@@ -82,6 +82,19 @@ describe('oznaczenia i zainteresowania', () => {
       const [r, g, b] = [1, 3, 5].map(i => parseInt(a.color.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       expect(1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05), a.pl).toBeGreaterThanOrEqual(4.5);
     }
+  });
+  it('synonimy, odmiana i literówki trafiają do właściwego tematu', () => {
+    const yes = [['ai', 'Sztuczna inteligencja'], ['ai', 'ChatGPT'], ['ai', 'machine learning'], ['investing', 'fundusze VC'], ['investing', 'Inwestorka'], ['it', 'Programowanie w Pythonie'], ['marketing', 'marketnig'], ['marketing', 'media społecznościowe'],
+      ['fundraising', 'fundrajsing'], ['sales', 'sprzedaz B2B'], ['hr', 'Rekrutacja'], ['research', 'nauka'], ['startups', 'Start-upy'], ['growth', 'rozwój osobisty i mentoring'], ['żagle', 'Żeglarstwo'], ['regaty', 'sailing'], ['rower', 'Kolarstwo'], ['góry', 'wspinaczka'], ['fotografia', 'Photography'], ['szydełkowanie', 'szydelkowane'], ['ceramika', 'Ceramika ']];
+    for (const [a, b] of yes) expect(same(a, b), `${a} = ${b}`).toBe(true);
+  });
+  it('nie łączy słów tylko podobnych z wyglądu', () => {
+    const no = [['energy', 'spacery'], ['it', 'personal development'], ['marketing', 'marketplace'], ['photo', 'fotowoltaika'], ['fotografia', 'fotowoltaika'], ['research', 'nauka jazdy'], ['ekologia', 'ekonomia'], ['kolarstwo', 'malarstwo'], ['sadownictwo', 'budownictwo'], ['praca', 'prasa'], ['ai', 'kaizen'], ['it', 'italiano'], ['growth', 'rozwój oprogramowania'], ['hr', 'chrześcijaństwo'], ['marketing', 'próba chóru']];
+    for (const [a, b] of no) expect(same(a, b), `${a} ≠ ${b}`).toBe(false);
+  });
+  it('wspólny temat liczy się raz, a synonimy działają też w uzupełnianiu i „kogo chcę poznać”', () => {
+    expect(shared(['ai', 'ChatGPT'], ['machine learning'])).toEqual(['ai']); expect(complements(['Start-upy'], ['fundusze VC'])).toBe(1);
+    expect(wantsMatch('szukam kogoś od sztucznej inteligencji', ['ChatGPT'])).toBe(true); expect(wantsMatch('żeglarzy', ['Regaty'])).toBe(true);
   });
   it('rozpoznaje kategorie i opis „kogo chcę poznać”', () => {
     expect(canonical(' sprzedaż ')).toBe('sales'); expect(canonical('Sales')).toBe('sales'); expect(canonical('Żeglarstwo')).toBe('Żeglarstwo');

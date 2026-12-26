@@ -31,6 +31,9 @@ Przy tworzeniu sesji (i później w Ustawieniach) wybierasz wielkość **prefero
 
 W każdym trybie najważniejsze jest to, by nikt nie został sam, a zaraz potem brak powtórek. Przy małej liczbie osób powtórki są nieuniknione: 12 osób w grupach po 4 wymieni się w pełni tylko raz. Panel pokazuje, kto już ze sobą rozmawiał.
 
+## Jak aplikacja rozumie zainteresowania
+Rozpoznaje synonimy, odmianę i drobne literówki po polsku i angielsku: „ChatGPT” i „sztuczna inteligencja” to AI, a „żagle”, „regaty” i „żeglarstwo” to jeden temat. Działa to też w polu „Kogo chcesz poznać?”. Wpis uczestnika pokazujemy tak, jak go wpisał. Słownik jest w `src/lib/synonyms.ts`: aby dodać słowo, dopisz je po przecinku przy właściwym temacie i zapisz plik na GitHubie. Czego słownik nie zna, porówna z wpisami innych osób co do litery, z tolerancją na literówki.
+
 ## Typowe sytuacje
 | Sytuacja | Co zrobić |
 |---|---|

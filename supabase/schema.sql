@@ -251,6 +251,12 @@ begin
   return pid;
 end $$;
 
+-- Podpowiedzi przy wpisywaniu: same teksty zainteresowań z tej sesji, bez osób.
+create or replace function public.nn_topics(p_code text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(v order by n desc, v), '[]') from (
+    select min(i) v, count(*) n from nn.participants p join nn.sessions s on s.id = p.session_id, unnest(p.interests) i
+    where s.code = upper(btrim(p_code)) and s.status <> 'ended' and p.state <> 'left' group by lower(i) order by 2 desc, 1 limit 80) q $$;
+
 create or replace function public.nn_sync(p_token text) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare m nn.participants := nn.me(p_token); s nn.sessions; r nn.rounds; g nn.groups; grp jsonb; summ jsonb;
 begin

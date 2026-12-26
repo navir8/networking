@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
 import type { Backend } from './lib/backend';
 import type { Profile } from './lib/types';
-import { CATEGORIES, canonical, interestLabel, same } from './lib/interests';
+import { CATEGORIES, canonical, equal, interestLabel, recognised, same } from './lib/interests';
+import { plain } from './lib/synonyms';
 import { L, errorText, lang } from './lib/i18n';
 
 /** Emblemat: blender, w którym rozmawiają ludzie, a nad nim dymki. */
@@ -67,13 +68,15 @@ export const Err = ({ children }: { children: ReactNode }) => children ? <p clas
 export const Chips = ({ items, hot = [] }: { items: string[]; hot?: string[] }) => items.length ? <ul className="chips">{items.map(i => <li key={i} className={hot.some(h => same(h, i)) ? 'hot' : ''}>{interestLabel(i, lang)}</li>)}</ul> : null;
 
 export const emptyProfile: Profile = { first_name: '', last_name: '', company: '', interests: [], wants: '' };
-export function ProfileForm({ initial, submit, onSubmit, children }: { initial: Profile; submit: string; onSubmit: (p: Profile) => Promise<unknown>; children?: ReactNode }) {
+export function ProfileForm({ initial, submit, onSubmit, children, used = [] }: { used?: string[];  initial: Profile; submit: string; onSubmit: (p: Profile) => Promise<unknown>; children?: ReactNode }) {
   const [p, set] = useState<Profile>({ ...initial }), [own, setOwn] = useState(''), a = useAction(), id = useId();
   const up = (k: keyof Profile) => (e: { target: { value: string } }) => set({ ...p, [k]: e.target.value });
   const full = p.interests.length >= 3;
-  const toggle = (k: string) => set({ ...p, interests: p.interests.some(x => same(x, k)) ? p.interests.filter(x => !same(x, k)) : full ? p.interests : [...p.interests, k] });
-  const withOwn = () => { const v = canonical(own); return v && !full && !p.interests.some(x => same(x, v)) ? [...p.interests, v] : p.interests; };
+  const toggle = (k: string) => set({ ...p, interests: p.interests.some(x => equal(x, k)) ? p.interests.filter(x => !equal(x, k)) : full ? p.interests : [...p.interests, k] });
+  const withOwn = () => { const v = canonical(own); return v && !full && !p.interests.some(x => equal(x, v)) ? [...p.interests, v] : p.interests; };
   const add = () => { set({ ...p, interests: withOwn() }); setOwn(''); };
+  const typed = plain(own), seen = recognised(own);
+  const ideas = typed.length < 2 ? [] : [...new Set([...Object.keys(CATEGORIES).filter(k => seen.includes(k) || plain(interestLabel(k, lang)).startsWith(typed)), ...used.filter(u => !CATEGORIES[u] && !equal(u, own) && (plain(u).includes(typed) || same(u, own)))])].filter(k => !p.interests.some(x => equal(x, k))).slice(0, 5);
   const custom = p.interests.filter(i => !CATEGORIES[i]);
   return (
     <form className="form" onSubmit={e => { e.preventDefault(); if (!p.first_name.trim()) { a.setErr(L('Wpisz swoje imię.', 'Enter your first name.')); document.getElementById(id + 'f')?.focus(); return; } void a.run(() => onSubmit({ ...p, interests: withOwn() })); }}>
@@ -88,6 +91,8 @@ export function ProfileForm({ initial, submit, onSubmit, children }: { initial: 
           {custom.map(k => <button type="button" key={k} aria-pressed onClick={() => toggle(k)}>{k} ×</button>)}
         </div>
         {!full && <div className="row own"><input aria-label={L('Własne zainteresowanie', 'Your own interest')} placeholder={L('Dopisz własne', 'Add your own')} value={own} maxLength={40} onChange={e => setOwn(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && own.trim()) { e.preventDefault(); add(); } }} /><button type="button" className="btn ghost" disabled={!own.trim()} onClick={add}>{L('Dodaj', 'Add')}</button></div>}
+        {!full && ideas.length > 0 && <div className="ideas" aria-live="polite"><small>{L('Może chodzi o:', 'Did you mean:')}</small>{ideas.map(k => <button type="button" key={k} onClick={() => { set({ ...p, interests: [...p.interests, k] }); setOwn(''); }}>{interestLabel(k, lang)}</button>)}</div>}
+        {!full && seen.length > 0 && <p className="fine" aria-live="polite">{L('Połączymy Cię też z osobami, które wybrały: ', 'We’ll also match you with people who chose: ')}{seen.map(k => interestLabel(k, lang)).join(', ')}</p>}
       </fieldset>
       <label>{L('Kogo chcesz poznać?', 'Who would you like to meet?')} <small>{L('opcjonalnie', 'optional')}</small><input value={p.wants} onChange={up('wants')} maxLength={140} placeholder={L('np. inwestora, programistkę, partnera do projektu', 'e.g. an investor, a developer, a project partner')} /></label>
       {children}

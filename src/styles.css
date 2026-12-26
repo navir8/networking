@@ -80,3 +80,4 @@ details{background:var(--card);border-radius:14px;padding:.7rem 1rem}details[ope
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:end}.sizes .two{align-items:end}.sizes .fine{margin-top:.5rem}
 .rename{color:#fff;font-size:.9rem}.setup{max-width:820px;margin:0 auto;padding:1.6rem 1.1rem 5rem;display:grid;gap:1.5rem}.setup header{display:flex;gap:1.2rem;align-items:center}.setup header .emblem{width:84px;flex:none}.setup header p{margin-top:.4rem}
+.ideas{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.5rem}.ideas button{min-height:42px;padding:.3rem .8rem;border-radius:21px;border:1.5px dashed var(--edge);background:var(--card)}fieldset>.fine{margin-top:.4rem}

@@ -82,6 +82,10 @@ describe('rejestracja', () => {
     const t = tok(++n); await as(null, 'nn_join', { p_code: s.c.toLowerCase(), p_token: t, p_profile: { first_name: ' Ala ', interests: ['ai', 'AI', '', 'hr', 'it', 'sales'] } });
     expect((await sync(t)).me).toMatchObject({ first_name: 'Ala', interests: ['ai', 'hr', 'it'] });
   });
+  it('podpowiedzi zawierają teksty zainteresowań z tej sesji, bez osób', async () => {
+    const s = await session(2), other = await session(0); await as(null, 'nn_join', { p_code: s.c, p_token: tok(++n), p_profile: { first_name: 'Tajna', interests: ['Regaty'] } });
+    expect(await as(null, 'nn_topics', { p_code: s.c })).toEqual(['ai', 'Regaty']); expect(await as(null, 'nn_topics', { p_code: other.c })).toEqual([]);
+  });
   it('odrzuca niebezpieczny link i logo', async () => {
     await expect(as(A, 'nn_admin_create', { p_config: { ...cfg, policy_url: 'javascript:alert(1)' }, p_logo: null })).rejects.toThrow('BAD_URL');
     await expect(as(A, 'nn_admin_create', { p_config: cfg, p_logo: 'data:image/svg+xml;base64,AAAA' })).rejects.toThrow('BAD_LOGO');
